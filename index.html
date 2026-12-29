@@ -26,6 +26,8 @@ article{background:var(--card);border:1px solid var(--line);border-radius:10px;o
 article img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 article video{width:100%;aspect-ratio:4/3;display:block;background:#000}
 .pair{display:flex;gap:2px}
+[hidden]{display:none!important}
+article img[src$="ekg-1.jpg"]{object-fit:contain;background:#000}
 figure{flex:1;margin:0;min-width:0}
 figcaption{font-size:.75rem;color:var(--muted);text-align:center;padding:2px}
 .body{padding:18px}
@@ -33,7 +35,8 @@ figcaption{font-size:.75rem;color:var(--muted);text-align:center;padding:2px}
 .job{margin-bottom:18px}
 footer{padding-top:48px;padding-bottom:48px;color:var(--muted)}
 #detail{padding-top:32px}
-.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start;margin:24px 0}
+.media{columns:280px;column-gap:16px;margin:24px 0}
+.media>*{display:block;break-inside:avoid;margin-bottom:16px}
 .media img,.media video{width:100%;height:auto;border-radius:10px;display:block}
 </style>
 </head>
@@ -50,7 +53,7 @@ footer{padding-top:48px;padding-bottom:48px;color:var(--muted)}
 <div class="filters" id="filters"></div>
 <div class="grid" id="grid"></div>
 
-<h2>Renovations</h2>
+<h2 id="renohead">Renovations</h2>
 <div class="grid" id="builds"></div>
 
 <h2 id="experience">Experience</h2>
@@ -100,16 +103,18 @@ const builds = [
  {k:"shop",t:"Shop Floor Refresh",d:"Repainting the floor of a working shop."},
  {k:"shelf",t:"Storage Shelving",d:"Corner shelving for basement storage."}
 ];
-document.getElementById("builds").innerHTML = builds.map(b =>
+const renoCards = builds.map(b =>
   `<article>${vid(b.video)}${pair(photos[b.k],b.t)}<div class="body"><h3>${b.t}</h3><p>${b.d}</p><a href="#/${b.k}">View project</a></div></article>`).join("");
+document.getElementById("builds").innerHTML = renoCards;
 
 const grid = document.getElementById("grid"), filters = document.getElementById("filters");
 function show(cat){
-  grid.innerHTML = projects.filter(p => cat==="All" || p.c===cat).map(p =>
+  grid.innerHTML = cat==="Renovations" ? renoCards : projects.filter(p => cat==="All" || p.c===cat).map(p =>
     `<article>${vid(p.video)}${pair(p.shots,p.t)}${p.img?`<img src="${p.img}" alt="${p.t}">`:""}<div class="body"><h3>${p.t}</h3><p class="meta">${p.m}</p><p>${p.d}</p>${p.link?`<a href="${p.link}">View project</a>`:p.id?`<a href="#/${p.id}">View project</a>`:""}</div></article>`).join("");
+  document.getElementById("renohead").hidden = document.getElementById("builds").hidden = cat!=="All";
   [...filters.children].forEach(b => b.setAttribute("aria-pressed", b.textContent===cat));
 }
-["All",...new Set(projects.map(p=>p.c))].forEach(c=>{
+["All",...new Set(projects.map(p=>p.c)),"Renovations"].forEach(c=>{
   const b=document.createElement("button"); b.textContent=c; b.onclick=()=>show(c); filters.appendChild(b);
 });
 show("All");
